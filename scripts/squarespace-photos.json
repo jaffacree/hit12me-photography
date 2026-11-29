@@ -1071,5 +1071,13 @@
  ],
  "pages/about": [
   "https://images.squarespace-cdn.com/content/v1/64baf9a02b52c674b11bd7a7/1700846483999-FI2LZ76CSS9QV1O4T8RB/IMG_0812.jpeg"
- ]
+ ],
+ "_covers": {
+  "blog/badlands-national-park": "https://images.squarespace-cdn.com/content/v1/64baf9a02b52c674b11bd7a7/1700846075191-T18IC82YJ7OA27AVB7PI/IMG_1432.jpeg",
+  "blog/dry-tortuga-national-park": "https://images.squarespace-cdn.com/content/v1/64baf9a02b52c674b11bd7a7/1712877465863-FT06R3Z1HEK7CPWYAI3X/IMG_3230.jpeg",
+  "blog/marlas-first-birthday-party": "https://images.squarespace-cdn.com/content/v1/64baf9a02b52c674b11bd7a7/1700929072624-2DPMTW07BNRN2NVFL7UU/ZA700112.jpeg",
+  "sports/msu-northern-alumni-wrestling-dual": "https://images.squarespace-cdn.com/content/v1/64baf9a02b52c674b11bd7a7/1705167197056-JIRXYGU399DF4G9OE3AF/IMG_2315.jpeg",
+  "sports/msu-northern-vs-eastern-oregon-football": "https://images.squarespace-cdn.com/content/v1/64baf9a02b52c674b11bd7a7/1705167268568-GVENLUEMVQNQWULEKPPQ/IMG_2316.jpeg",
+  "sports/my-first-aaa-baseball-game": "https://images.squarespace-cdn.com/content/v1/64baf9a02b52c674b11bd7a7/1708876319459-6UYB5B9TBN1LZK1CEDFR/IMG_2882.jpeg"
+ }
 }

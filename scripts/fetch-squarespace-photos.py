@@ -50,7 +50,13 @@ def save(data, dest):
 
 def jobs():
     manifest = json.load(open(MANIFEST))
+    # Featured images that weren't in the post's gallery: saved as 000-<name>.jpg
+    for folder, url in manifest.get('_covers', {}).items():
+        stem = os.path.splitext(urllib.parse.unquote_plus(url.rsplit('/', 1)[-1]))[0]
+        yield url, os.path.join(ROOT, 'src', 'photos', folder, f'000-{stem}.jpg'), f'{folder}/{stem} (cover)'
     for folder, urls in manifest.items():
+        if folder.startswith('_'):
+            continue
         seen = set()
         for i, url in enumerate(urls):
             name = urllib.parse.unquote_plus(url.rsplit('/', 1)[-1])
@@ -74,7 +80,7 @@ def work(job):
 def main():
     all_jobs = list(jobs())
     if '--test' in sys.argv:
-        url, dest, label = all_jobs[0]
+        url, dest, label = next(j for j in all_jobs if '(cover)' not in j[2])
         try:
             data = fetch(url)
             print(f'Squarespace is still serving your photos ({len(data) // 1024} KB test download). Run without --test to get them all.')

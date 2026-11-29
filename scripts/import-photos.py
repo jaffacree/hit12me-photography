@@ -137,6 +137,8 @@ def main():
     jobs, missing, raw_only = [], [], []
     time_index = None
     for folder, urls in manifest.items():
+        if folder.startswith('_'):
+            continue
         if args.only and args.only not in folder:
             continue
         seen = set()
