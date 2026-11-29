@@ -4,3 +4,4 @@ dist/
 .DS_Store
 .env
 scripts/photo-import-report.txt
+scripts/photo-download-failures.txt

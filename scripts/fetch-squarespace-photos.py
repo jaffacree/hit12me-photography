@@ -1,51 +1,100 @@
-"""Download the original photos used on the old Squarespace site into src/photos/.
+"""Download the edited photos the old Squarespace site published, straight from
+Squarespace's image server, into src/photos/ (resized to 2560 px).
 
-Each photo is resized to 2560 px on its long edge (high-quality JPEG) so the
-repository stays a manageable size. Photos already downloaded are skipped.
+These are the finished Lightroom exports you uploaded, so they match the old
+blog exactly. Photos already downloaded are skipped, so it is safe to re-run.
 
-Usage (from the project folder):  python3 scripts/fetch-squarespace-photos.py
-Needs: pip install pillow
+Usage (from the project folder):
+    py -m pip install pillow
+    py scripts/fetch-squarespace-photos.py            # everything
+    py scripts/fetch-squarespace-photos.py --test     # try a single photo first
 """
-import io, json, os, sys, time, urllib.request
+import io, json, os, sys, time, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from PIL import Image, ImageOps
 
+Image.MAX_IMAGE_PIXELS = None
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = os.path.join(ROOT, 'scripts', 'squarespace-photos.json')
 LONG_EDGE, QUALITY = 2560, 88
+HEADERS = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36'}
+
 
 def fetch(url, tries=4):
     for n in range(tries):
         try:
-            with urllib.request.urlopen(url + '?format=original', timeout=60) as r:
+            req = urllib.request.Request(url + '?format=original', headers=HEADERS)
+            with urllib.request.urlopen(req, timeout=90) as r:
                 return r.read()
-        except Exception as e:
-            if n == tries - 1: raise
-            time.sleep(2 ** n)
+        except urllib.error.HTTPError as e:
+            if e.code in (403, 404, 410):
+                raise  # gone; retrying won't help
+            if n == tries - 1:
+                raise
+        except Exception:
+            if n == tries - 1:
+                raise
+        time.sleep(2 ** n)
 
-def main(only=None):
+
+def save(data, dest):
+    im = Image.open(io.BytesIO(data))
+    icc = im.info.get('icc_profile')
+    im = ImageOps.exif_transpose(im).convert('RGB')
+    im.thumbnail((LONG_EDGE, LONG_EDGE), Image.LANCZOS)
+    tmp = dest + '.part'
+    im.save(tmp, 'JPEG', quality=QUALITY, optimize=True, progressive=True, subsampling=0, icc_profile=icc)
+    os.replace(tmp, dest)
+    return im.size
+
+
+def jobs():
     manifest = json.load(open(MANIFEST))
-    done = failed = 0
     for folder, urls in manifest.items():
-        if only and only not in folder: continue
-        out = os.path.join(ROOT, 'src', 'photos', folder)
-        os.makedirs(out, exist_ok=True)
+        seen = set()
         for i, url in enumerate(urls):
-            name = urllib.request.unquote(url.rsplit('/', 1)[-1])
+            name = urllib.parse.unquote_plus(url.rsplit('/', 1)[-1])
             stem = os.path.splitext(name)[0]
-            # Prefix keeps the Squarespace gallery order.
-            dest = os.path.join(out, f'{i + 1:03d}-{stem}.jpg')
-            if os.path.exists(dest): continue
-            try:
-                im = ImageOps.exif_transpose(Image.open(io.BytesIO(fetch(url))))
-                im = im.convert('RGB')
-                im.thumbnail((LONG_EDGE, LONG_EDGE), Image.LANCZOS)
-                im.save(dest, 'JPEG', quality=QUALITY, optimize=True, progressive=True)
-                done += 1
-                print(f'ok   {folder}/{os.path.basename(dest)} {im.size[0]}x{im.size[1]}')
-            except Exception as e:
-                failed += 1
-                print(f'FAIL {folder}/{name}: {e}', file=sys.stderr)
-    print(f'\n{done} downloaded, {failed} failed')
+            if stem.lower() in seen:  # header photo repeated in the gallery
+                continue
+            seen.add(stem.lower())
+            yield url, os.path.join(ROOT, 'src', 'photos', folder, f'{i + 1:03d}-{stem}.jpg'), f'{folder}/{name}'
+
+
+def work(job):
+    url, dest, label = job
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    try:
+        w, h = save(fetch(url), dest)
+        return f'ok    {label}  {w}x{h}'
+    except Exception as e:
+        return f'FAIL  {label}: {e}'
+
+
+def main():
+    all_jobs = list(jobs())
+    if '--test' in sys.argv:
+        url, dest, label = all_jobs[0]
+        try:
+            data = fetch(url)
+            print(f'Squarespace is still serving your photos ({len(data) // 1024} KB test download). Run without --test to get them all.')
+        except Exception as e:
+            print(f'Could not download from Squarespace: {e}')
+        return
+    todo = [j for j in all_jobs if not os.path.exists(j[1])]
+    print(f'Downloading {len(todo)} photos ({len(all_jobs) - len(todo)} already done)...')
+    fails = []
+    with ThreadPoolExecutor(6) as pool:
+        for n, msg in enumerate(pool.map(work, todo), 1):
+            print(f'[{n}/{len(todo)}] {msg}')
+            if msg.startswith('FAIL'):
+                fails.append(msg)
+    print(f'\nDone. {len(todo) - len(fails)} downloaded, {len(fails)} failed.')
+    if fails:
+        open(os.path.join(ROOT, 'scripts', 'photo-download-failures.txt'), 'w').write('\n'.join(fails))
+        print('Failures listed in scripts/photo-download-failures.txt - run again to retry them.')
+    print('Next: git add src/photos ; git commit -m "Add photos" ; git push')
+
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else None)
+    main()
