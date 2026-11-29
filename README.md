@@ -76,12 +76,13 @@ Add `draft: true` to hide a post until it's ready.
 
 Messages then arrive in your inbox (free tier: 250 a month).
 
-## Hosting for free on Cloudflare Pages
+## Hosting for free on Cloudflare
 
-1. Sign in at https://dash.cloudflare.com → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**.
-2. Pick this GitHub repository. Framework preset: **Astro** (build command `npm run build`, output folder `dist`).
-3. After the first deploy, open **Custom domains** and add `www.hit12mephotography.com`.
-   Cloudflare shows the DNS records to set at your domain registrar.
+The site is published as a Cloudflare Worker serving static files (settings in `wrangler.jsonc`).
+
+1. Sign in at https://dash.cloudflare.com → **Workers & Pages** → **Create** → import this GitHub repository.
+2. Build command `npm run build`, deploy command `npx wrangler deploy`.
+3. After the first deploy, open the Worker's **Settings → Domains & Routes** and add `www.hit12mephotography.com`.
 
 Every change committed to GitHub rebuilds and publishes the site automatically.
 Cloudflare Pages is free with unlimited bandwidth.

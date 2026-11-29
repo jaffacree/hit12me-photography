@@ -1,0 +1,9 @@
+// Cloudflare settings: publish the built site (the dist folder) as static files.
+{
+  "name": "hit12me-photography",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
