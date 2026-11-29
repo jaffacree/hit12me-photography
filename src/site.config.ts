@@ -15,7 +15,7 @@ export const site = {
   // Free contact-form delivery from https://web3forms.com
   // 1. Enter your email there and they send you an "Access Key".
   // 2. Paste it between the quotes below. Messages then arrive in your inbox.
-  web3formsKey: '',
+  web3formsKey: 'b795a6ad-4b0b-4d71-b0d3-14dd12424975',
 };
 
 export const sections = {
