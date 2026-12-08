@@ -14,7 +14,7 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
 <header class:list={['site-header', { transparent }]} data-header>
   <div class="wrap bar">
     <a href="/" class="brand" aria-label={`${site.name} home`}>
-      <img class="badge" src="/brand/badge.png" alt="" width="94" height="119" /><span class="words"><span class="mark">HIT<em>1</em>2ME</span><span class="sub">Photography</span></span>
+      <img class="badge" src="/brand/badge.svg" alt="" width="95" height="119" /><span class="words"><svg class="mark" viewBox="151.5 149.5 199 33" aria-hidden="true"><g transform="translate(145 140) scale(.125) matrix(1 0 -0.215 1 68.37 0)" fill="none" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"> <path stroke="currentColor" d="M70,101V313 M225,101V313 M70,207H225 M365,101V313 M478,101H600 M539,101V313 M899,166 C897,126 922,101 952,101 C985,101 1004,124 1004,150 C1004,170 996,186 984,203 L903,313 H1015 M1135,313 L1178,101 L1252,313 L1325,101 L1367,313 M1572,101 H1495 V313 H1572 M1495,207 H1566"/> <path stroke="var(--accent)" d="M699,101 H741 V313"/> </g></svg><span class="sub">Photography</span></span>
     </a>
     <button class="menu-btn" aria-expanded="false" aria-controls="site-nav" data-menu>
       <span class="sr">Menu</span><span class="bars" aria-hidden="true"></span>
@@ -43,11 +43,10 @@ const active = (href: string) => path === href || path.startsWith(href + '/');
   .site-header.transparent:not(.scrolled) { background: linear-gradient(to bottom, rgba(0,0,0,.55), transparent); backdrop-filter: none; -webkit-backdrop-filter: none; border-color: transparent; }
   .bar { display: flex; align-items: center; justify-content: space-between; height: 72px; }
   .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-  .badge { height: 42px; width: auto; border-radius: 5px 5px 0 0; }
+  .badge { height: 42px; width: auto; }
   .words { display: flex; flex-direction: column; gap: 5px; }
-  /* Matches the logo lettering: light italic, wide spacing, orange "1" */
-  .mark { font: italic 400 22px/1 var(--font-brand); letter-spacing: .16em; }
-  .mark em { color: var(--accent); }
+  /* Vector "HIT12ME" lettering from the logo artwork (white, orange "1") */
+  .mark { display: block; height: 20px; width: auto; aspect-ratio: 199 / 33; color: var(--text); overflow: visible; }
   .sub { font: 500 9.5px/1 var(--font-display); letter-spacing: .42em; text-transform: uppercase; color: var(--accent); }
   .nav { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 34px); }
   .nav a { text-decoration: none; font-size: 15px; font-weight: 500; color: color-mix(in srgb, var(--text) 82%, transparent); position: relative; padding-block: 6px; }
