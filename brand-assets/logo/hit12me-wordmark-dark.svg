@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="140 140 226 48" width="2260" height="480">
+  <title>Hit12me</title>
+  <rect x="140" y="140" width="226" height="48" fill="#051D3B"/>
+  <g transform="translate(145 140) scale(.125) matrix(1 0 -0.215 1 68.37 0)" fill="none" stroke-width="30" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke="#FFFFFF" d="M70,101V313 M225,101V313 M70,207H225 M365,101V313 M478,101H600 M539,101V313 M899,166 C897,126 922,101 952,101 C985,101 1004,124 1004,150 C1004,170 996,186 984,203 L903,313 H1015 M1135,313 L1178,101 L1252,313 L1325,101 L1367,313 M1572,101 H1495 V313 H1572 M1495,207 H1566"/>
+    <path stroke="#FE9048" d="M699,101 H741 V313"/>
+  </g>
+</svg>
